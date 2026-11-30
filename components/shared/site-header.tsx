@@ -1,0 +1,99 @@
+"use client";
+
+import { HeaderActions } from "@/components/shared/header-actions";
+import { Logo } from "@/components/shared/logo";
+import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
+import { navigationConfig } from "@/config/navigation";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { m } from "motion/react";
+import { revealOnMount } from "@/lib/motion";
+import styles from "./site-header.module.css";
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  return (
+    <>
+    {/* Soft wash behind the floating header so page text never runs under the pills. */}
+    <div
+      aria-hidden="true"
+      data-scrolled={scrolled}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[39] mx-auto h-[4.25rem] w-full max-w-[var(--frame-max-w)] bg-background/85 opacity-0 backdrop-blur-md transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_60%,transparent)] data-[scrolled=true]:opacity-100 motion-reduce:transition-none"
+    />
+    <header className="pointer-events-none sticky top-3 z-40 mx-auto -mb-11 flex h-11 w-full max-w-[var(--frame-max-w)] items-center justify-between gap-4 px-6 sm:top-4">
+      <m.nav
+        {...revealOnMount({ y: -10 })}
+        aria-label={navigationConfig.label}
+        className="pointer-events-auto flex items-center gap-2"
+      >
+        <Link
+          href="/"
+          aria-label="Home"
+          aria-current={pathname === "/" ? "page" : undefined}
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            styles.homeLink,
+          )}
+        >
+          <span aria-hidden="true" className={styles.logoStage}>
+            <Logo size={34} />
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-1.5">
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+            className="mx-0.5 hidden size-4 shrink-0 text-muted-foreground/60 sm:block"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="3" cy="4" r="1.25" fill="currentColor" stroke="none" />
+            <path d="M7.5 4H13M3 9v3h5" />
+            <circle
+              cx="12.5"
+              cy="12"
+              r="1.25"
+              className="fill-primary/70"
+              stroke="none"
+            />
+          </svg>
+          {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
+            const active = isNavigationItemActive(item, pathname);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={active ? "location" : undefined}
+                data-active={active}
+                className={cn(styles.tab, item.id === "components" && styles.accent)}
+              >
+                <span className={styles.label}>{item.label}</span>
+                <span aria-hidden="true" className={styles.tile}>
+                  <item.Icon className="text-foreground" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </m.nav>
+      <HeaderActions />
+    </header>
+    </>
+  );
+}
