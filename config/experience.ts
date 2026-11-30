@@ -20,7 +20,7 @@ export const experienceConfig: ExperienceItem[] = [
     role: "Web & Design Team Member",
     company: "SIT ACM Student Chapter",
     summary:
-      "Works across the web team and the Design & Creativity team; designed the posters for the Code & Commit 2K26 event.",
+      "Works across the web team and the Design & Creativity team.",
     order: 3,
     enabled: true,
   },
