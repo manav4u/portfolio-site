@@ -160,7 +160,7 @@ export function Hero() {
           </div>
 
           <h1
-            className={`${styles.headline} no-js-visible text-lg sm:text-sm md:text-lg font-semibold leading-[1.05] tracking-tight text-balance`}
+            className={`${styles.headline} no-js-visible text-2xl font-semibold leading-[1.05] tracking-tight text-balance`}
           >
             <span className="whitespace-nowrap">
               {heroConfig.headlineBefore} {heroConfig.highlightedPhrases[0]}

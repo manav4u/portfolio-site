@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/shared/site-icons";
+import { RepoAvatar } from "@/components/landing/repo-avatar";
 import { openSourceConfig, openSourceContributions } from "@/config/open-source";
 
 const formatter = new Intl.DateTimeFormat("en-GB", {
@@ -20,7 +21,7 @@ export function OpenSourceSection() {
         <span className="whitespace-nowrap">{openSourceConfig.title}</span>
         <Link
           href="/open-source"
-          className="font-mono text-[10px] font-normal uppercase tracking-widest sm:text-right text-muted-foreground transition-colors hover:text-foreground"
+          className="font-mono text-[11px] font-normal uppercase tracking-widest sm:text-right text-muted-foreground transition-colors hover:text-foreground"
         >
           Selected: {merged} merged, {openSourceContributions.length - merged} open · see page
         </Link>
@@ -43,21 +44,12 @@ export function OpenSourceSection() {
               >
                 {item.status}
               </span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://avatars.githubusercontent.com/${item.repo.split("/")[0]}?s=64`}
-                alt=""
-                width={32}
-                height={32}
-                loading="lazy"
-                decoding="async"
-                className="mt-0.5 size-8 shrink-0 rounded-md border border-border/80 bg-white p-0.5 transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 motion-reduce:transition-none"
-              />
+              <RepoAvatar owner={item.repo.split("/")[0]} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium tracking-tight transition-colors group-hover:text-primary">
                   {item.title}
                 </span>
-                <span className="mt-0.5 block font-mono text-[10px] tracking-wider text-muted-foreground/70">
+                <span className="mt-0.5 block font-mono text-[11px] tracking-wider text-muted-foreground">
                   {item.repo} #{item.number} · {formatter.format(new Date(item.date))}
                 </span>
                 <span className="mt-1 hidden text-xs leading-snug text-muted-foreground md:block">

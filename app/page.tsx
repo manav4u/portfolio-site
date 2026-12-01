@@ -2,6 +2,7 @@ import { About } from "@/components/landing/about";
 import { Experience } from "@/components/landing/experience";
 import { Footer } from "@/components/landing/footer";
 import { GitHubSection } from "@/components/landing/github-section";
+import { GitHubFallback } from "@/components/landing/github-fallback";
 import { BuildingNow } from "@/components/landing/building-now";
 import { Hero } from "@/components/landing/hero";
 import { OpenSourceSection } from "@/components/landing/open-source-section";
@@ -65,7 +66,7 @@ export default function Home() {
   const showGithub =
     siteConfig.sectionFlags.github && Boolean(process.env.GITHUB_TOKEN);
   const visibleSections = siteConfig.sectionOrder.filter(
-    (id) => siteConfig.sectionFlags[id] && (id !== "github" || showGithub),
+    (id) => siteConfig.sectionFlags[id],
   );
 
   return (
@@ -89,7 +90,7 @@ export default function Home() {
                 <Social />
               </Reveal>
             </div>
-            <div className="order-4 mt-6 bg-background lg:order-none">
+            <div className="order-4 mt-0 bg-background lg:order-none lg:mt-6">
               <Reveal index={2}>
                 <BuildingNow />
               </Reveal>
@@ -98,10 +99,7 @@ export default function Home() {
           <div className="order-2 flex min-w-0 flex-col gap-y-4 pt-4 lg:order-none lg:pt-0">
             {siteConfig.sectionOrder.map((sectionId, sectionIndex) => {
               if (sectionId === "socials") return null;
-              if (
-                !siteConfig.sectionFlags[sectionId] ||
-                (sectionId === "github" && !showGithub)
-              ) {
+              if (!siteConfig.sectionFlags[sectionId]) {
                 return null;
               }
               const renderSection =
@@ -111,9 +109,13 @@ export default function Home() {
               }
               const content =
                 sectionId === "github" ? (
-                  <Suspense key="github" fallback={<GitSkeleton />}>
-                    <GitHubSection />
-                  </Suspense>
+                  showGithub ? (
+                    <Suspense key="github" fallback={<GitSkeleton />}>
+                      <GitHubSection />
+                    </Suspense>
+                  ) : (
+                    <GitHubFallback key="github" />
+                  )
                 ) : (
                   renderSection!()
                 );

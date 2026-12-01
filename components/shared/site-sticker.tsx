@@ -19,6 +19,13 @@ const STICKER_DIMENSIONS = {
   "peace-hand": { width: 289, height: 301 },
   coffee: { width: 464, height: 464 },
   "app-badge": { width: 505, height: 246 },
+  "mascot-coding": { width: 256, height: 256 },
+  "mascot-reading": { width: 256, height: 256 },
+  "mascot-shipping": { width: 256, height: 256 },
+  "one-pixel-idle": { width: 256, height: 256 },
+  "one-pixel-waving": { width: 256, height: 256 },
+  "one-pixel-coding": { width: 256, height: 256 },
+  "one-pixel-sad": { width: 256, height: 256 },
 } as const;
 
 export type SiteStickerName = keyof typeof STICKER_DIMENSIONS;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { motion, useMotionValue, useReducedMotion, type Variants } from "motion/react";
+import { OnePixelMascot } from "@/components/shared/one-pixel-mascot";
 import { Button } from "@/components/ui/button";
 import { notFoundConfig } from "@/config/not-found";
 import { FoxDrawing } from "./not-found-illustrations";
@@ -29,9 +30,11 @@ const reducedItemVariants: Variants = {
 };
 
 export function NotFoundContent({
+  homeActive = false,
   onHomePointerChange,
   onHomeFocusChange,
 }: {
+  homeActive?: boolean;
   onHomePointerChange: (active: boolean) => void;
   onHomeFocusChange: (active: boolean) => void;
 }) {
@@ -63,6 +66,18 @@ export function NotFoundContent({
       initial="hidden"
       animate="visible"
     >
+      <motion.div
+        data-reveal=""
+        variants={children}
+        className="mb-4 flex justify-center no-js-visible"
+      >
+        <OnePixelMascot
+          size={48}
+          expression={homeActive ? "surprised" : "sad"}
+          pose="standing"
+          label="Lost pixel companion — click to dissolve"
+        />
+      </motion.div>
       <motion.p data-reveal="" variants={children} className={`${styles.label} no-js-visible`}>
         {notFoundConfig.code}<span aria-hidden="true"> · </span>{notFoundConfig.label}
       </motion.p>

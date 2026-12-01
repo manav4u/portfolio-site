@@ -8,10 +8,13 @@ export function NotFoundExperience() {
   const [homeHovered, setHomeHovered] = useState(false);
   const [homeFocused, setHomeFocused] = useState(false);
 
+  const active = homeHovered || homeFocused;
+
   return (
     <>
-      <NotFoundScene homeActive={homeHovered || homeFocused} />
+      <NotFoundScene homeActive={active} />
       <NotFoundContent
+        homeActive={active}
         onHomePointerChange={setHomeHovered}
         onHomeFocusChange={setHomeFocused}
       />

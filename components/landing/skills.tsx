@@ -53,7 +53,7 @@ function SkillChip({ skill }: { skill: SkillItem }) {
   // PostHog then recorded as $dead_click. If these ever become filters or
   // links, restore the affordances along with the handler.
   const chipClasses =
-    "no-js-visible inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1 text-sm text-muted-foreground transition-[transform,color,border-color] duration-200 hover:-translate-y-0.5 hover:border-solid hover:border-foreground/30 hover:text-foreground motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+    "no-js-visible inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1 text-sm text-muted-foreground";
 
   return (
     <div className={chipClasses} aria-label={skill.name}>

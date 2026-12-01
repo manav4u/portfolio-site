@@ -12,8 +12,8 @@ export const personalClientConfig: PersonalInfo = {
   fullName: "Manav Karhale",
   firstName: "Manav",
   avatar: {
-    src: "/images/profile-mascot-sticker.webp",
-    alt: "Profile sticker of Manav",
+    src: "/images/stickers/one-pixel-idle.svg",
+    alt: "Pip — one pixel from the site's dither, the site mascot",
     fallback: "MK",
   },
   location: {

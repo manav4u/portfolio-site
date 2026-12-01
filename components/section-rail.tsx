@@ -31,6 +31,12 @@ export type RailItem = {
   };
 };
 
+export type SectionRailCompanionContext = {
+  activeId: string;
+  activeIndex: number;
+  activeCenterY: number;
+};
+
 export type SectionRailProps = {
   items: RailItem[];
   /** Pin the active item (link rails). Omit it to follow scroll position. */
@@ -41,6 +47,8 @@ export type SectionRailProps = {
   scrollRootRef?: RefObject<HTMLElement | null>;
   /** Optional callback fired when a section rail item is clicked. */
   onSectionClick?: (targetSectionId: string, currentSectionId?: string) => void;
+  /** Optional companion slot rendered inside the rail nav. */
+  renderCompanion?: (context: SectionRailCompanionContext) => ReactNode;
   className?: string;
 };
 
@@ -88,6 +96,7 @@ export function SectionRail({
   variant = "viewport",
   scrollRootRef,
   onSectionClick,
+  renderCompanion,
   className,
 }: SectionRailProps) {
   const [tracked, setTracked] = useState(() => items[0]?.id ?? "");
@@ -220,6 +229,8 @@ export function SectionRail({
 
   const foundActiveIndex = items.findIndex((item) => item.id === active);
   const activeIndex = foundActiveIndex === -1 ? 0 : foundActiveIndex;
+  // Each rail mark is 2px tall with 8px gap (-my-1.5 cancels py-1.5), so row center = 1 + i * 10.
+  const activeCenterY = 1 + activeIndex * 10;
 
   return (
     <nav
@@ -234,6 +245,7 @@ export function SectionRail({
         aria-hidden
         className="absolute inset-y-1 left-0 border-l border-dashed border-border/60"
       />
+      {renderCompanion?.({ activeId: active, activeIndex, activeCenterY })}
       {items.map((item, index) => {
         const isActive = active === item.id;
         const distanceFromActive = Math.abs(activeIndex - index);
