@@ -1,5 +1,6 @@
-/* Every entry was checked against the GitHub API on 30 Nov 2026: author is
-   manav4u, state and merge date as listed. Add new ones only after the same check. */
+/* Every entry was checked against the GitHub API: author is manav4u, state and
+   merge date as listed. The first four on 30 Nov 2026, sqlite-utils on 15 Dec 2026.
+   Add new ones only after the same check. */
 export type OpenSourceContribution = {
   id: string;
   repo: string;
@@ -19,6 +20,18 @@ export const openSourceConfig = {
 };
 
 export const openSourceContributions: OpenSourceContribution[] = [
+  {
+    id: "sqlite-utils-1062",
+    repo: "simonw/sqlite-utils",
+    repoUrl: "https://github.com/simonw/sqlite-utils",
+    title: "Reject a single string passed as statements",
+    url: "https://github.com/simonw/sqlite-utils/pull/1062",
+    number: 1062,
+    status: "merged",
+    date: "2026-12-15",
+    summary:
+      "A single string passed as statements now raises TypeError instead of being split into characters. Credited by name in the 4.4 release notes.",
+  },
   {
     id: "pygments-3530",
     repo: "pygments/pygments",
