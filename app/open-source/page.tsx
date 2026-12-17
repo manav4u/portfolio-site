@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 const PAGE_URL = `${siteConfig.meta.url}/open-source`;
 const DESCRIPTION =
-  "Pull requests Manav Karhale has sent to open-source projects, with merged and open status.";
+  "Every pull request Manav Karhale has had merged into an open-source project he doesn't own, newest first.";
 
 export const metadata: Metadata = {
   title: "Open source",
@@ -32,7 +32,7 @@ export default function OpenSourcePage() {
     <>
       <main className="mx-auto w-full max-w-[var(--frame-max-w)] px-6 pb-16 pt-24">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Selected contributions · {merged} merged · {openSourceContributions.length - merged} open
+          Merged contributions · {merged} since Nov 2026
         </p>
         <h1 className="mt-2 font-serif text-4xl italic leading-none tracking-tight">
           {openSourceConfig.title}
