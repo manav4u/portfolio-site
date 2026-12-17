@@ -34,15 +34,6 @@ export function OpenSourceSection() {
               rel="noopener noreferrer"
               className="group relative flex items-start gap-3 px-2 py-3 outline-none transition-[background-color,transform] duration-200 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-1 focus-visible:ring-foreground/20 active:bg-muted/70"
             >
-              <span
-                className={
-                  item.status === "merged"
-                    ? "mt-0.5 w-14 shrink-0 rounded-sm bg-emerald-500/10 px-1.5 py-0.5 text-center font-mono text-[10px] text-emerald-700 dark:text-emerald-400"
-                    : "mt-0.5 w-14 shrink-0 rounded-sm bg-blue-500/10 px-1.5 py-0.5 text-center font-mono text-[10px] text-blue-600 dark:text-blue-400"
-                }
-              >
-                {item.status}
-              </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`https://avatars.githubusercontent.com/${item.repo.split("/")[0]}?s=64`}
