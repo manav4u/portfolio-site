@@ -43,14 +43,14 @@ export const snapshotItems: FeedItem[] = openSourceContributions.map((c) => ({
   summary: c.summary,
 }));
 
-const summaryByKey = new Map(
-  openSourceContributions.map((c) => [`${c.repo}#${c.number}`, c.summary]),
+const curatedByKey = new Map(
+  openSourceContributions.map((c) => [`${c.repo}#${c.number}`, c]),
 );
 
 function cleanTitle(title: string) {
   return title
-    .replace(/^(fix|feat|refactor|test|chore|docs|perf|style|build|ci)(\([^)]*\))?:\s*/i, "")
     .replace(/^[^\w(\[]+\s*/, "")
+    .replace(/^(fix|feat|refactor|test|chore|docs|perf|style|build|ci)(\([^)]*\))?:\s*/i, "")
     .trim();
 }
 
@@ -74,6 +74,20 @@ function merge(snapshot: FeedItem[], live: LiveItem[]): FeedItem[] {
   const fromLive: FeedItem[] = live.map((item) => {
     const key = `${item.repo}#${item.number}`;
     seen.add(key);
+    const curated = curatedByKey.get(key);
+    if (curated) {
+      // Known merges keep the title and summary written for them.
+      return {
+        id: curated.id,
+        repo: curated.repo,
+        repoUrl: curated.repoUrl,
+        title: curated.title,
+        url: curated.url,
+        number: curated.number,
+        date: curated.date,
+        summary: curated.summary,
+      };
+    }
     return {
       id: `${item.repo}-${item.number}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       repo: item.repo,
@@ -82,7 +96,7 @@ function merge(snapshot: FeedItem[], live: LiveItem[]): FeedItem[] {
       url: item.url,
       number: item.number,
       date: item.date,
-      summary: summaryByKey.get(key) ?? summaryFromBody(item.body, item.title),
+      summary: summaryFromBody(item.body, item.title),
     };
   });
   // Anything the API has not indexed yet keeps its snapshot row, so the feed never shrinks.
