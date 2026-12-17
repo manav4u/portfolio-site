@@ -5,6 +5,7 @@ import { GitHubSection } from "@/components/landing/github-section";
 import { BuildingNow } from "@/components/landing/building-now";
 import { Hero } from "@/components/landing/hero";
 import { OpenSourceSection } from "@/components/landing/open-source-section";
+import { ContributionField } from "@/components/open-source/contribution-field";
 import { ProfileBanner } from "@/components/landing/profile-banner";
 import { HomeProjectExplorer } from "@/components/landing/home-project-explorer";
 import { HomeSectionRail } from "@/components/landing/home-section-rail";
@@ -129,6 +130,9 @@ export default function Home() {
                   </div>
                   {sectionId === "projects" && (
                     <div id="open-source" className="relative mt-4 scroll-mt-20 bg-background">
+                      <Reveal>
+                        <ContributionField />
+                      </Reveal>
                       <Reveal>
                         <OpenSourceSection />
                       </Reveal>
