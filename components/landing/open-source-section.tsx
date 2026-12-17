@@ -22,11 +22,11 @@ export function OpenSourceSection() {
           href="/open-source"
           className="font-mono text-[10px] font-normal uppercase tracking-widest sm:text-right text-muted-foreground transition-colors hover:text-foreground"
         >
-          Selected: {merged} merged, {openSourceContributions.length - merged} open · see page
+          {merged} merged since Nov 2026 · see the feed
         </Link>
       </h2>
       <ul className="mx-6 mb-6 divide-y divide-dashed border-y border-dashed">
-        {ordered.map((item) => (
+        {ordered.slice(0, 5).map((item) => (
           <li key={item.id}>
             <a
               href={item.url}
