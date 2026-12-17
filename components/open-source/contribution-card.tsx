@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { contributionSnapshot, type ContributionDay } from "@/config/contributions";
 
 const CELL = 10; // grid units per day
-const GAP = 2; // units of paper between cells, so it reads as GitHub's graph
+const GAP = 2; // paper between cells, so it reads as GitHub's graph
 const PHONE_CELL = 11; // px per week on the phone rail, so cells stay square
 
-/* GitHub's own ramp, in the site's ink: the empty step plus four steps above zero. */
-const STEP_OPACITY = [0.13, 0.32, 0.5, 0.68, 0.92];
+/* GitHub's ramp in the site's ink: the empty step plus four steps above zero. */
+const STEP_OPACITY = [0.13, 0.28, 0.42, 0.56, 0.72];
 
 function stepFor(count: number) {
   if (count <= 0) return 0;
@@ -18,7 +18,7 @@ function stepFor(count: number) {
   return 4;
 }
 
-type Cell = { x: number; y: number; step: number };
+type Cell = { x: number; y: number; step: number; count: number; dot: number };
 
 function useDays() {
   const [days, setDays] = useState<ContributionDay[]>(contributionSnapshot);
@@ -60,9 +60,9 @@ function summarise(days: ContributionDay[]) {
   return { total, best, streak };
 }
 
-/* The contribution graph itself: one column per week, seven square cells per
-   column, five steps of the site's ink. The grain sits over the whole card,
-   not on the cells, so the type and the graph share one printed surface. */
+/* The graph as GitHub draws it, with a halftone screen of the same counts laid
+   over it: the cells carry the count as a step of ink, the dots carry it as
+   area. One screen, one surface, no second graphic. */
 function Heatmap({
   cells,
   cols,
@@ -81,24 +81,38 @@ function Heatmap({
   return (
     <svg
       role="img"
-      aria-label={`${total.toLocaleString("en-GB")} contributions over the last twelve months, one square per day`}
+      aria-label={`${total.toLocaleString("en-GB")} contributions over the last twelve months, one square per day, printed through a halftone screen`}
       viewBox={`0 0 ${width} ${height}`}
       className={className}
       style={pixelCell ? { width: cols * pixelCell, height: 7 * pixelCell } : undefined}
     >
-      {cells.map((cell, i) => (
-        <rect
-          key={i}
-          x={cell.x + GAP / 2}
-          y={cell.y + GAP / 2}
-          width={CELL - GAP}
-          height={CELL - GAP}
-          rx={1.5}
-          fill="currentColor"
-          opacity={STEP_OPACITY[cell.step]}
-          className="text-foreground"
-        />
-      ))}
+      <g>
+        {cells.map((cell, i) => (
+          <rect
+            key={`c${i}`}
+            x={cell.x + GAP / 2}
+            y={cell.y + GAP / 2}
+            width={CELL - GAP}
+            height={CELL - GAP}
+            rx={1.5}
+            fill="currentColor"
+            opacity={STEP_OPACITY[cell.step]}
+            className="text-foreground"
+          />
+        ))}
+      </g>
+      <g className="text-primary">
+        {cells.map((cell, i) =>
+          cell.count > 0 ? (
+            <g key={`d${i}`} opacity={0.42} fill="currentColor">
+              <circle cx={cell.x + CELL / 2 - cell.dot} cy={cell.y + CELL / 2} r={cell.dot} />
+              <circle cx={cell.x + CELL / 2 + cell.dot} cy={cell.y + CELL / 2} r={cell.dot} />
+              <circle cx={cell.x + CELL / 2} cy={cell.y + CELL / 2 - cell.dot} r={cell.dot} />
+              <circle cx={cell.x + CELL / 2} cy={cell.y + CELL / 2 + cell.dot} r={cell.dot} />
+            </g>
+          ) : null,
+        )}
+      </g>
     </svg>
   );
 }
@@ -113,22 +127,33 @@ export function ContributionCard() {
     const first = days[0].date;
     const firstWeekday = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Mon = 0
     const start = Math.floor(Date.parse(`${first}T00:00:00Z`) / 86_400_000) - firstWeekday;
+    const peak = Math.max(1, best);
     const cells = days.map((day) => {
       const index = Math.floor(Date.parse(`${day.date}T00:00:00Z`) / 86_400_000) - start;
       return {
         x: Math.floor(index / 7) * CELL,
         y: (index % 7) * CELL,
         step: stepFor(day.count),
+        count: day.count,
+        dot: day.count > 0 ? 1 + 3.2 * Math.sqrt(day.count / peak) : 0,
       };
     });
     const cols = Math.max(...cells.map((c) => c.x)) / CELL + 1;
     return { cols, cells };
-  }, [days]);
+  }, [days, best]);
 
   useEffect(() => {
     const node = rail.current;
     if (node) node.scrollLeft = node.scrollWidth;
   }, [days]);
+
+  // The join is a fade of the printed layers themselves, not a painted band.
+  const joinFade = {
+    maskImage:
+      "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 11%, black 24%)",
+    WebkitMaskImage:
+      "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 11%, black 24%)",
+  } as const;
 
   return (
     <section className="border-t border-dashed pt-6">
@@ -144,8 +169,8 @@ export function ContributionCard() {
         className="relative mb-4 overflow-hidden border border-dashed bg-muted/25"
       >
         <div className="relative z-10 p-5 sm:p-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-            {/* the type half, exactly as approved */}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+            {/* type half, clean paper */}
             <div className="flex items-end gap-5 sm:w-[34%] sm:shrink-0 sm:gap-6">
               <p className="font-serif text-[72px] leading-[0.78] tabular-nums sm:text-[86px]">{streak}</p>
               <div className="pb-1">
@@ -158,8 +183,8 @@ export function ContributionCard() {
               </div>
             </div>
 
-            {/* the graph half, on the same paper */}
-            <div className="hidden min-w-0 flex-1 sm:block">
+            {/* graph half, printed through a screen, fading into the type side */}
+            <div className="hidden min-w-0 flex-1 sm:block" style={joinFade}>
               <Heatmap cells={grid.cells} cols={grid.cols} total={total} className="block h-auto w-full" />
             </div>
           </div>
@@ -175,10 +200,8 @@ export function ContributionCard() {
           </div>
         </div>
 
-        <div aria-hidden className="cf-grain pointer-events-none absolute inset-0 z-20" />
-
         <p className="relative z-10 px-5 pb-4 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60 sm:px-6">
-          One cell per day · the palest step is a day with nothing merged
+          One cell per day · the dots carry that day&rsquo;s count
         </p>
       </div>
     </section>
