@@ -1,4 +1,5 @@
 import { Footer } from "@/components/landing/footer";
+import { ContributionField } from "@/components/open-source/contribution-field";
 import { FeedList } from "@/components/open-source/feed";
 import { siteConfig } from "@/config/site";
 import type { Metadata } from "next";
@@ -17,6 +18,7 @@ export default function OpenSourcePage() {
   return (
     <>
       <main className="mx-auto w-full max-w-[var(--frame-max-w)] px-6 pb-16 pt-24">
+        <ContributionField />
         <FeedList />
       </main>
       <Footer />
