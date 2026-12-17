@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { contributionSnapshot, type ContributionDay } from "@/config/contributions";
 
 const CELL = 20;
@@ -10,6 +10,23 @@ const R_MAX = 6;
 
 function dayIndex(date: string) {
   return Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
+}
+
+/** One thread through the running streak: down a column, then sagging under the
+ *  field to pick up the next column at its top, the way a stitch crosses over. */
+function threadPath(points: { cx: number; cy: number; col: number }[], sag: number) {
+  if (points.length < 2) return "";
+  let d = `M ${points[0].cx} ${points[0].cy}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const from = points[i - 1];
+    const to = points[i];
+    if (from.col === to.col) {
+      d += ` L ${to.cx} ${to.cy}`;
+    } else {
+      d += ` C ${from.cx} ${sag}, ${to.cx} ${sag}, ${to.cx} ${to.cy}`;
+    }
+  }
+  return d;
 }
 
 function stats(days: ContributionDay[]) {
@@ -35,13 +52,34 @@ export function ContributionField() {
   const [days, setDays] = useState<ContributionDay[]>(contributionSnapshot);
   const [source, setSource] = useState<"snapshot" | "live">("snapshot");
   const [narrow, setNarrow] = useState(false);
+  const [inView, setInView] = useState(false);
+  const section = useRef<HTMLElement | null>(null);
+  const holder = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 639px)");
-    const sync = () => setNarrow(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const node = section.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const node = holder.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setNarrow(entry.contentRect.width < 620);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -63,8 +101,25 @@ export function ContributionField() {
 
   const { total, max, streak } = useMemo(() => stats(days), [days]);
 
+  const run = useMemo(() => {
+    if (streak < 2 || days.length === 0) return null;
+    const first = days[0].date;
+    const firstWeekday = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Mon = 0
+    const startIndex = dayIndex(first) - firstWeekday;
+    return days.slice(-streak).map((day) => {
+      const index = dayIndex(day.date) - startIndex;
+      return { col: Math.floor(index / 7), cx: Math.floor(index / 7) * CELL + CELL / 2, cy: (index % 7) * CELL + CELL / 2 };
+    });
+  }, [days, streak]);
+
   const field = useMemo(() => {
-    if (days.length === 0) return { columns: 0, blocks: [] as { start: number; width: number; items: { cx: number; cy: number; r: number; empty: boolean }[] }[] };
+    if (days.length === 0) {
+      return {
+        columns: 0,
+        perBlock: 0,
+        blocks: [] as { start: number; width: number; items: { cx: number; cy: number; r: number; empty: boolean }[] }[],
+      };
+    }
     const first = days[0].date;
     const firstWeekday = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7; // Mon = 0
     const startIndex = dayIndex(first) - firstWeekday;
@@ -92,39 +147,85 @@ export function ContributionField() {
           .map((d) => ({ cx: d.cx - start * CELL, cy: d.cy, r: d.r, empty: d.empty })),
       });
     }
-    return { columns, blocks };
+    return { columns, blocks, perBlock };
   }, [days, max, narrow]);
 
+  const { blocks, perBlock } = field;
+
   return (
-    <section className="mb-12 border-b border-dashed pb-10">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h2 className="font-serif text-2xl italic leading-none tracking-tight">Contribution field</h2>
+    <section ref={section} className="border-t border-dashed pb-8 pt-6">
+      <div className="mb-3 flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+        <h2 className="section-heading">Contribution field</h2>
         <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           {total.toLocaleString("en-GB")} contributions · {streak}-day streak
         </p>
       </div>
 
-      <div data-field-source={source} className="mt-6 space-y-4">
-        {field.blocks.map((block) => (
-          <svg
-            key={block.start}
-            role="img"
-            aria-label={`${total} contributions over the last twelve months, current streak ${streak} days`}
-            viewBox={`0 0 ${block.width} ${7 * CELL}`}
-            className="block h-auto w-full text-foreground"
-          >
-            {block.items.map((dot, i) => (
-              <circle
-                key={i}
-                cx={dot.cx}
-                cy={dot.cy}
-                r={dot.r}
-                fill="currentColor"
-                opacity={dot.empty ? 0.14 : 0.82}
-              />
-            ))}
-          </svg>
-        ))}
+      <div ref={holder} data-field-source={source} className="mt-4 space-y-4">
+        {blocks.map((block) => {
+          const blockRun = (run ?? [])
+            .filter((point) => point.col >= block.start && point.col < block.start + perBlock)
+            .map((point) => ({ cx: point.cx - block.start * CELL, cy: point.cy, col: point.col }));
+          const sag = 7 * CELL + 7;
+          const thread = threadPath(blockRun, sag);
+          return (
+            <svg
+              key={block.start}
+              role="img"
+              aria-label={`${total} contributions over the last twelve months, current streak ${streak} days`}
+              viewBox={`0 0 ${block.width} ${7 * CELL + 14}`}
+              className="block h-auto w-full"
+            >
+              {block.items.map((dot, i) => (
+                <circle
+                  key={i}
+                  cx={dot.cx}
+                  cy={dot.cy}
+                  r={dot.r}
+                  fill="currentColor"
+                  className={dot.empty ? "text-border" : "text-muted-foreground"}
+                />
+              ))}
+              <g className="text-primary" fill="none" stroke="currentColor">
+                {thread && (
+                  <path
+                    d={thread}
+                    pathLength={1}
+                    className="cf-thread"
+                    data-run={inView ? "true" : "false"}
+                    strokeWidth={1}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                    opacity={0.75}
+                  />
+                )}
+                {blockRun.length > 0 && (
+                  <circle
+                    cx={blockRun[0].cx}
+                    cy={blockRun[0].cy}
+                    r={2.1}
+                    fill="currentColor"
+                    stroke="none"
+                    opacity={0.9}
+                  />
+                )}
+                {blockRun.length > 1 && (
+                  <circle
+                    cx={blockRun[blockRun.length - 1].cx}
+                    cy={blockRun[blockRun.length - 1].cy}
+                    r={5.2}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1}
+                    vectorEffect="non-scaling-stroke"
+                    opacity={0.9}
+                  />
+                )}
+              </g>
+            </svg>
+          );
+        })}
       </div>
 
       <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">
