@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/shared/site-icons";
-import { openSourceConfig, openSourceContributions } from "@/config/open-source";
+import { snapshotItems, useOpenSourceFeed } from "@/components/open-source/feed";
+import { openSourceConfig } from "@/config/open-source";
 
 const formatter = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -9,11 +12,9 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function OpenSourceSection() {
-  const merged = openSourceContributions.filter((c) => c.status === "merged").length;
-  const ordered = [...openSourceContributions].sort((a, b) => {
-    if (a.status !== b.status) return a.status === "merged" ? -1 : 1;
-    return b.date.localeCompare(a.date);
-  });
+  const { items } = useOpenSourceFeed(snapshotItems);
+  const merged = items.length;
+  const ordered = items;
   return (
     <section className="border-t border-dashed pt-6">
       <h2 className="section-heading mb-3 flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
