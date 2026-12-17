@@ -76,9 +76,9 @@ function Screen({
       style={pixelCell ? { width: cols * pixelCell, height: 7 * pixelCell } : undefined}
     >
       {dots.map((dot, i) => {
-        const sub = dot.empty ? 0.3 : Math.min(dot.r / 2, 2.05);
-        const reach = dot.empty ? 0.85 : Math.min(dot.r * 0.55, 1.9);
-        const opacity = dot.empty ? 0.16 : 0.92;
+        const sub = dot.empty ? 0.52 : Math.min(dot.r / 2, 2.05);
+        const reach = dot.empty ? 0.62 : Math.min(dot.r * 0.55, 1.9);
+        const opacity = dot.empty ? 0.34 : 0.92;
         const tone = dot.today ? "text-primary" : "text-foreground/75";
         return (
           <g key={i} fill="currentColor" opacity={opacity} className={tone}>
@@ -147,10 +147,10 @@ export function ContributionCard() {
         {/* a soft paper halo under the words only, so the screen still runs around and under them */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden w-[54%] sm:block"
+          className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden w-[46%] sm:block"
           style={{
             background:
-              "radial-gradient(78% 130% at 8% 58%, var(--background) 0%, color-mix(in oklab, var(--background) 72%, transparent) 46%, transparent 76%)",
+              "radial-gradient(72% 126% at 7% 56%, var(--background) 0%, var(--background) 36%, color-mix(in oklab, var(--background) 74%, transparent) 58%, transparent 80%)",
           }}
         />
 
