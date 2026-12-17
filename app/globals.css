@@ -1056,3 +1056,30 @@ code[data-theme*=" "] span,
     --frame-max-w: 80rem;
   }
 }
+
+/* Contribution field: the current run drawn as a thread through the dots. */
+@keyframes cf-thread-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cf-thread {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.cf-thread[data-run="true"] {
+  animation: cf-thread-draw 900ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-thread {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
